@@ -22,12 +22,20 @@ Normaliser l'identifiant sur trois chiffres (`1` → `001`). La story source est
 ## Règles impératives
 
 - Lire et suivre `ia/skills/tasks-fr/SKILL.md` pour le découpage et `ia/skills/commit-message/SKILL.md` pour les messages de commit. `CONTRIBUTING.md` reste la source de vérité pour les commits.
-- Garder tous les changements de la story dans son worktree et sa branche. Ne pas déplacer la session vers un autre répertoire en prétendant y travailler : si l'agent ne peut pas accéder au worktree, demander à l'utilisateur d'ouvrir/reprendre une session depuis celui-ci, puis attendre.
+- Garder tous les changements de la story dans son worktree et sa branche. Ne pas conclure qu'une session liée à un autre projet est incapable d'y travailler avant d'avoir vérifié le ciblage MCP décrit ci-dessous.
 - Ne jamais incorporer, écraser, committer ou supprimer des changements préexistants de l'utilisateur. Ne jamais utiliser `git add -A`, `git add .`, de commande Git destructive ou une suppression forcée du worktree.
 - Traiter chaque tâche dans l'ordre. Ne renommer `task-YYY.md` en `task-YYY-done.md` (et ses fichiers associés) qu'après réussite de ses critères de tests.
 - S'arrêter et demander l'intervention de l'utilisateur si `questions.md` existe, si une décision est bloquante, si un test échoue sans résolution sûre, ou si une opération Git/PR n'est pas possible sans risque.
 - Après une tâche réussie, présenter les tests et changements et inviter l'utilisateur à tester le résultat. Attendre son retour avant de passer à la tâche suivante.
 - Ne jamais supprimer le worktree avant que la pull request soit confirmée comme fusionnée. Une demande de révision, un commit ou un push ne signifie pas que la PR est intégrée.
+
+## Cibler un worktree ouvert via MCP IntelliJ
+
+Une session peut piloter un worktree déjà ouvert dans une autre fenêtre IntelliJ IDEA si les outils MCP IntelliJ permettent de choisir le projet. Ne pas supposer que le projet de l'éditeur actif est automatiquement la cible :
+
+1. Pour chaque appel MCP IntelliJ, fournir dans `projectPath` le chemin absolu exact du worktree dédié. Pour les appels de terminal, fournir également ce projet et exécuter les commandes depuis ce répertoire ou cibler explicitement le dépôt (par exemple `git -C <chemin-du-worktree>`). Ne jamais se fier au répertoire courant implicite.
+2. Avant toute modification, vérifier l'état Git avec ce même `projectPath` et confirmer la branche attendue ainsi que l'état connu du worktree. Réutiliser exactement ce chemin pour les recherches, lectures, modifications, builds, tests et opérations Git ; contrôler à nouveau l'état Git après les changements.
+3. Si l'outil ne peut pas sélectionner ce projet, si la branche retournée ne correspond pas ou si l'état Git révèle des changements inattendus, ne rien modifier. Demander à l'utilisateur d'ouvrir ou de reprendre une session depuis le worktree exact, puis attendre.
 
 ## Étape 1 — Vérifier l'entrée et préparer le worktree
 
@@ -42,7 +50,7 @@ Normaliser l'identifiant sur trois chiffres (`1` → `001`). La story source est
    ```
 
    Avant de poursuivre, confirmer le chemin, la branche et le `HEAD` de base. Si la création échoue, ne pas tenter de supprimer ou réutiliser de force une branche ou un worktree existant ; expliquer le blocage et demander quoi faire.
-6. Ouvrir le worktree dédié comme projet dans une nouvelle fenêtre IntelliJ IDEA, sans remplacer le projet d'origine. Si le lancement ou la vérification de l'ouverture n'est pas possible, demander à l'utilisateur de l'ouvrir dans IntelliJ IDEA et attendre sa confirmation avant de poursuivre. Appliquer également cette étape lors de la reprise d'un worktree existant si celui-ci n'est pas déjà ouvert.
+6. Ouvrir le worktree dédié comme projet dans une nouvelle fenêtre IntelliJ IDEA, sans remplacer le projet d'origine. Après ouverture, appliquer la procédure « Cibler un worktree ouvert via MCP IntelliJ » : si le ciblage et ses vérifications réussissent, la session courante peut continuer sans être déplacée. Si l'ouverture ou le ciblage MCP échoue, demander à l'utilisateur d'ouvrir ou de reprendre une session depuis ce worktree et attendre sa confirmation. Appliquer ces vérifications lors de la reprise d'un worktree existant.
 
 ## Étape 2 — Découper la story et committer le découpage
 

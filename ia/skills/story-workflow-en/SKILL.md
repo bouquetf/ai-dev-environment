@@ -23,12 +23,20 @@ Normalize the identifier to three digits (`1` → `001`). The source story is `d
 
 - Read and follow `ia/skills/tasks-en/SKILL.md` for decomposition and `ia/skills/commit-message/SKILL.md` for commit messages. `CONTRIBUTING.md` remains the source of truth for commits.
 - The paths in this workflow take precedence over the `tmp/` paths in `tasks-en`: read the story from `docs/stories/<id>/story.md` and create and maintain tasks, examples, and `questions.md` under `docs/stories/<id>/story/` in the dedicated worktree.
-- Keep all story changes in its worktree and branch. Do not pretend to work in another directory by moving the session: if the agent cannot access the worktree, ask the user to open or resume a session from it, then wait.
+- Keep all story changes in its worktree and branch. Do not conclude that a session associated with another project cannot work there before checking MCP targeting as described below.
 - Never incorporate, overwrite, commit, or delete pre-existing user changes. Never use `git add -A`, `git add .`, a destructive Git command, or forced worktree removal.
 - Process each task in order. Rename `task-YYY.md` to `task-YYY-done.md` (and its associated files) only after its test criteria pass.
 - Stop and ask the user to intervene if `questions.md` exists, a decision is blocking, a test fails without a safe resolution, or a Git/PR operation cannot be performed safely.
 - After a successful task, present the tests and changes and invite the user to test the result. Wait for their feedback before moving on to the next task.
 - Never remove the worktree before the pull request is confirmed merged. A review request, commit, or push does not mean the PR has been integrated.
+
+## Targeting an open worktree through IntelliJ MCP
+
+A session can operate on a worktree already open in another IntelliJ IDEA window if the IntelliJ MCP tools allow a project to be selected. Do not assume the active editor's project is automatically the target:
+
+1. For every IntelliJ MCP call, provide the exact absolute path of the dedicated worktree as `projectPath`. For terminal calls, provide that project as well and run commands from its directory or explicitly target the repository (for example, `git -C <worktree-path>`). Never rely on an implicit current directory.
+2. Before making changes, check Git status using that same `projectPath` and confirm the expected branch and known worktree state. Reuse exactly that path for searches, reads, edits, builds, tests, and Git operations; check Git status again after changes.
+3. If the tool cannot select that project, the returned branch does not match, or Git status shows unexpected changes, make no edits. Ask the user to open or resume a session from the exact worktree, then wait.
 
 ## Step 1 — Validate the input and prepare the worktree
 
@@ -43,7 +51,7 @@ Normalize the identifier to three digits (`1` → `001`). The source story is `d
    ```
 
    Before continuing, confirm the path, branch, and base `HEAD`. If creation fails, do not attempt to remove or forcibly reuse an existing branch or worktree; explain the blocker and ask what to do.
-6. Open the dedicated worktree as a project in a new IntelliJ IDEA window, without replacing the original project. If launching or verifying the opening is not possible, ask the user to open it in IntelliJ IDEA and wait for confirmation before continuing. Also apply this step when resuming an existing worktree if it is not already open.
+6. Open the dedicated worktree as a project in a new IntelliJ IDEA window, without replacing the original project. After opening it, follow “Targeting an open worktree through IntelliJ MCP”: if targeting and its checks succeed, the current session can continue without being moved. If opening or MCP targeting fails, ask the user to open or resume a session from that worktree and wait for confirmation. Apply these checks when resuming an existing worktree as well.
 
 ## Step 2 — Break down the story and commit the decomposition
 
